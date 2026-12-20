@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b12"><title>WATTS — BLOCKOUT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080b12;--panel:#101722;--line:#253244;--muted:#718096;--white:#edf4ff;--cyan:#48e5ff;--orange:#ff9d55;--green:#8dffb1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#142335 0%,#080b12 58%);color:var(--white);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden}
+header{height:76px;padding:0 clamp(16px,4vw,54px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #25324488;background:#080b12cc}
+.brand{font:900 34px 'Barlow Condensed';letter-spacing:5px}.brand span{color:var(--cyan)}.edition{font-size:10px;color:var(--muted);letter-spacing:2px}
+main{max-width:1240px;margin:0 auto;padding:26px clamp(12px,3vw,32px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px}
+.game-area{min-width:0}.eyebrow{font-size:10px;color:var(--cyan);letter-spacing:3px;margin:2px 0 9px}.headline{font:800 clamp(32px,5vw,54px)/.95 'Barlow Condensed';letter-spacing:1px;margin:0 0 20px}.headline em{font-style:normal;color:var(--cyan)}
+.scorebar{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:14px}.player{border:1px solid var(--line);background:#101722cc;padding:12px 15px;display:flex;align-items:center;gap:12px;min-width:0}.player.active{border-color:var(--cyan);box-shadow:0 0 18px #48e5ff1a}.player.p2.active{border-color:var(--orange);box-shadow:0 0 18px #ff9d551a}.orb{width:13px;height:13px;border-radius:50%;background:var(--cyan);box-shadow:0 0 15px var(--cyan);flex:none}.p2 .orb{background:var(--orange);box-shadow:0 0 15px var(--orange)}.pname{font:700 20px 'Barlow Condensed';letter-spacing:1px}.rating{font-size:10px;color:var(--muted);margin-top:3px}.turn{text-align:center;color:var(--muted);font-size:10px;letter-spacing:2px}.turn strong{display:block;color:var(--white);font:700 18px 'Barlow Condensed';margin-top:4px}
+.board-shell{border:1px solid #2d4054;background:linear-gradient(145deg,#111d2b,#0a111b);padding:clamp(8px,2vw,18px);box-shadow:0 24px 70px #0008;position:relative}.board-shell:before{content:"";position:absolute;inset:5px;border:1px solid #ffffff09;pointer-events:none}
+canvas{display:block;width:100%;aspect-ratio:1.15;touch-action:manipulation;cursor:pointer}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}.tools{display:flex;gap:8px;flex-wrap:wrap}.tool,.action{border:1px solid var(--line);background:#111b28;color:var(--white);padding:11px 15px;font:500 10px 'DM Mono';letter-spacing:1px;cursor:pointer;transition:.15s}.tool:hover,.action:hover{border-color:var(--cyan);color:var(--cyan)}.tool.selected{border-color:var(--cyan);background:#48e5ff16;color:var(--cyan)}.action.primary{background:var(--cyan);color:#061018;border-color:var(--cyan);font-weight:700}.action:disabled{opacity:.35;cursor:not-allowed}
+.hint{font-size:10px;color:var(--muted);line-height:1.7;margin-top:12px;min-height:18px}
+.side{display:flex;flex-direction:column;gap:13px}.panel{border:1px solid var(--line);background:#101722d9;padding:17px}.panel h3{font:700 19px 'Barlow Condensed';letter-spacing:1px;margin:0 0 13px}.statrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #25324488;font-size:10px;color:var(--muted)}.statrow:last-child{border:0}.statrow b{color:var(--white);font-weight:500}.rules{font-size:10px;color:#a9b7c9;line-height:1.9}.rules b{color:var(--cyan);font-weight:500}.rating-big{font:900 44px 'Barlow Condensed';color:var(--cyan)}.rating-caption{font-size:9px;color:var(--muted);letter-spacing:2px}
+.overlay{position:fixed;inset:0;background:#05080ddd;display:grid;place-items:center;padding:20px;z-index:5}.modal{width:min(440px,100%);border:1px solid #34495f;background:#101722;padding:28px;box-shadow:0 20px 90px #000}.modal h2{font:900 42px 'Barlow Condensed';margin:0 0 8px}.modal p{font-size:11px;color:#9aaabd;line-height:1.8}.modal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.hidden{display:none!important}.footer{font-size:9px;color:#506176;letter-spacing:1px;text-align:center;margin-top:25px}
+@media(max-width:850px){main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:last-child{grid-column:1/-1}}
+@media(max-width:520px){header{height:62px}.brand{font-size:28px}.edition{font-size:8px}.side{grid-template-columns:1fr}.side .panel:last-child{grid-column:auto}.player{padding:9px}.pname{font-size:16px}.scorebar{gap:5px}.turn{font-size:8px}.turn strong{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="brand">W<span>A</span>TTS</div><div class="edition">STRATEGY // BLOCKOUT</div></header>
+<main>
+<section class="game-area">
+<div class="eyebrow">TACTICAL GRID // 01</div><h1 class="headline">OWN THE <em>SPACE.</em></h1>
+<div class="scorebar">
+ <div class="player active" id="p1card"><div class="orb"></div><div><div class="pname">PLAYER ONE</div><div class="rating">WATTS <span id="r1">1000</span></div></div></div>
+ <div class="turn">ROUND<strong id="round">01</strong></div>
+ <div class="player p2" id="p2card" style="justify-content:flex-end;text-align:right"><div><div class="pname">PLAYER TWO</div><div class="rating">WATTS <span id="r2">1000</span></div></div><div class="orb"></div></div>
+</div>
+<div class="board-shell"><canvas id="board" aria-label="WATTS game board"></canvas></div>
+<div class="controls"><div class="tools"><button class="tool selected" id="moveTool">MOVE CORE</button><button class="tool" id="wallTool">PLACE BLOCK</button></div><div class="tools"><button class="action" id="reset">RESTART</button><button class="action primary" id="newGame">NEW MATCH</button></div></div>
+<div class="hint" id="hint">PLAYER ONE: choose an adjacent tile to move, or select PLACE BLOCK.</div>
+<div class="footer">NO CAPTURES. NO LUCK. JUST CONTROL.</div>
+</section>
+<aside class="side">
+<div class="panel"><h3>MATCH DATA</h3><div class="statrow"><span>TURN</span><b id="turnStat">PLAYER ONE</b></div><div class="statrow"><span>BLOCKS PLACED</span><b id="blocks">00</b></div><div class="statrow"><span>BOARD</span><b>9 × 9</b></div><div class="statrow"><span>MODE</span><b>LOCAL DUEL</b></div></div>
+<div class="panel"><h3>WATTS RATING</h3><div class="rating-big" id="ratingBig">1000</div><div class="rating-caption">PLAYER ONE // CURRENT RATING</div><div class="statrow" style="margin-top:12px"><span>MATCH WINS</span><b id="wins">0 — 0</b></div></div>
+<div class="panel"><h3>HOW TO PLAY</h3><div class="rules"><b>01 / MOVE</b><br>Move your core one tile up, down, left, or right.<br><br><b>02 / BLOCK</b><br>Place one permanent block on any empty tile.<br><br><b>03 / WIN</b><br>Trap the other core. If they have no legal move, you win.<br><br><b>NO CAPTURES.</b> Every block stays for the whole match.</div></div>
+</aside>
+</main>
+<div class="overlay" id="startOverlay"><div class="modal"><div class="eyebrow">WATTS // BLOCKOUT</div><h2>ENTER THE GRID.</h2><p>Two players. One board. Take turns moving your core or cutting off the other player's routes. Last core with a legal move wins.</p><div class="modal-actions"><button class="action primary" id="startBtn">START MATCH</button></div></div></div>
+<div class="overlay hidden" id="endOverlay"><div class="modal"><div class="eyebrow">MATCH COMPLETE</div><h2 id="winnerTitle">PLAYER ONE WINS.</h2><p id="endText">The opponent has been boxed in.</p><div class="modal-actions"><button class="action primary" id="againBtn">REMATCH</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+<script>
+(()=>{
+const N=9,canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
+let board=Array.from({length:N},()=>Array(N).fill(0)),players=[{x:4,y:0},{x:4,y:8}],turn=0,round=1,blocks=0,mode='move',over=false,wins=[0,0],ratings=[Number(localStorage.wattsR1)||1000,Number(localStorage.wattsR2)||1000],cell=1,ox=0,oy=0;
+const $=id=>document.getElementById(id),dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+const valid=(x,y)=>x>=0&&x<N&&y>=0&&y<N;
+function occupied(x,y){return players.some(p=>p.x===x&&p.y===y)}
+function canMove(p,x,y){return valid(x,y)&&board[y][x]===0&&!occupied(x,y)&&Math.abs(p.x-x)+Math.abs(p.y-y)===1}
+function legalMoves(p){return dirs.map(([dx,dy])=>[p.x+dx,p.y+dy]).filter(([x,y])=>canMove(p,x,y))}
+function resize(){const dpr=Math.min(devicePixelRatio||1,2),w=canvas.clientWidth,h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);cell=Math.min(w/(N+.5),h/(N+.5));ox=(w-cell*N)/2;oy=(h-cell*N)/2;draw()}
+function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1420';ctx.fillRect(0,0,w,h);
+ // angled grid gives a clean pseudo-3D tabletop look
+ const s=cell,depth=Math.max(5,s*.12),x0=ox,y0=oy;
+ ctx.save();ctx.translate(x0,y0);
+ ctx.fillStyle='#07101a';ctx.beginPath();ctx.moveTo(0,depth);ctx.lineTo(N*s,depth);ctx.lineTo(N*s+depth,0);ctx.lineTo(depth,0);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#152638';ctx.beginPath();ctx.moveTo(0,depth);ctx.lineTo(N*s,depth);ctx.lineTo(N*s,N*s+depth);ctx.lineTo(0,N*s+depth);ctx.closePath();ctx.fill();
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){let xx=x*s,yy=y*s+depth;ctx.fillStyle=(x+y)%2?'#17283a':'#1b3044';ctx.fillRect(xx+1,yy+1,s-2,s-2);ctx.strokeStyle='#36506a';ctx.lineWidth=1;ctx.strokeRect(xx+1,yy+1,s-2,s-2);
+ if(board[y][x]){ctx.fillStyle='#050a10';ctx.fillRect(xx+s*.13,yy+s*.13,s*.74,s*.74);ctx.fillStyle='#526477';ctx.fillRect(xx+s*.13,yy+s*.13,s*.74,s*.62);ctx.fillStyle='#25374a';ctx.fillRect(xx+s*.13,yy+s*.75,s*.74,s*.12);ctx.strokeStyle='#8ba0b7';ctx.strokeRect(xx+s*.13,yy+s*.13,s*.74,s*.62)}
+ }
+ // valid move indicators
+ if(!over&&mode==='move'){for(const [x,y] of legalMoves(players[turn])){ctx.fillStyle=turn===0?'#48e5ff88':'#ff9d5588';ctx.beginPath();ctx.arc((x+.5)*s,(y+.5)*s+depth,s*.13,0,Math.PI*2);ctx.fill()}}
+ players.forEach((p,i)=>{let x=(p.x+.5)*s,y=(p.y+.5)*s+depth,r=s*.3,c=i===0?'#48e5ff':'#ff9d55';ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(x+3,y+r*.8,r*.95,r*.38,0,0,Math.PI*2);ctx.fill();let g=ctx.createRadialGradient(x-r*.3,y-r*.5,r*.08,x,y,r);g.addColorStop(0,i===0?'#d6fbff':'#ffe0c7');g.addColorStop(.28,c);g.addColorStop(1,i===0?'#087b99':'#9e4c20');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffffff99';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#06111b';ctx.font='bold '+(s*.25)+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i===0?'1':'2',x,y)});
+ ctx.restore();
+}
+function cellAt(e){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left-ox,y=e.clientY-r.top-oy-cell*.12;return [Math.floor(x/cell),Math.floor(y/cell)]}
+canvas.addEventListener('pointerdown',e=>{if(over||$('startOverlay').classList.contains('hidden')===false)return;const [x,y]=cellAt(e);if(!valid(x,y))return;const p=players[turn];if(mode==='move'){if(canMove(p,x,y)){p.x=x;p.y=y;finishTurn()}else if(occupied(x,y))$('hint').textContent='That core is occupied. Move to a highlighted adjacent tile.';else $('hint').textContent='You can only move one tile orthogonally.'}else{if(board[y][x]===0&&!occupied(x,y)){board[y][x]=1;blocks++;finishTurn()}else $('hint').textContent='That tile is occupied. Choose an empty tile for your block.'}draw()});
+function finishTurn(){if(legalMoves(players[1-turn]).length===0){endMatch(turn);return}turn=1-turn;round+=turn===0?1:0;mode='move';setMode();update();$('hint').textContent='PLAYER '+(turn+1)+': move one tile or place a block.';draw()}
+function setMode(m){if(m)mode=m;$('moveTool').classList.toggle('selected',mode==='move');$('wallTool').classList.toggle('selected',mode==='wall');$('hint').textContent=mode==='move'?'Move one adjacent tile.':'Choose any empty tile to place a permanent block.';draw()}
+function update(){$('p1card').classList.toggle('active',turn===0);$('p2card').classList.toggle('active',turn===1);$('turnStat').textContent='PLAYER '+(turn+1);$('round').textContent=String(round).padStart(2,'0');$('blocks').textContent=String(blocks).padStart(2,'0');$('r1').textContent=ratings[0];$('r2').textContent=ratings[1];$('ratingBig').textContent=ratings[0];$('wins').textContent=wins[0]+' — '+wins[1]}
+function endMatch(w){over=true;wins[w]++;const expected=1/(1+Math.pow(10,(ratings[1-w]-ratings[w])/400));const delta=Math.round(24*(1-expected));ratings[w]+=delta;ratings[1-w]-=delta;localStorage.wattsR1=ratings[0];localStorage.wattsR2=ratings[1];update();$('winnerTitle').textContent='PLAYER '+(w+1)+' WINS.';$('endText').textContent='PLAYER '+(2-w)+' has no legal moves. Rating change: +'+delta+' / −'+delta+'.';$('endOverlay').classList.remove('hidden')}
+function reset(){board=Array.from({length:N},()=>Array(N).fill(0));players=[{x:4,y:0},{x:4,y:8}];turn=0;round=1;blocks=0;over=false;mode='move';$('endOverlay').classList.add('hidden');$('startOverlay').classList.add('hidden');setMode();update();$('hint').textContent='PLAYER ONE: choose an adjacent tile to move, or select PLACE BLOCK.';draw()}
+$('moveTool').onclick=()=>setMode('move');$('wallTool').onclick=()=>setMode('wall');$('reset').onclick=reset;$('newGame').onclick=()=>{reset()};$('startBtn').onclick=reset;$('againBtn').onclick=reset;
+window.addEventListener('resize',resize);update();resize();
+})();
+</script>
+</body></html>
